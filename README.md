@@ -2,7 +2,7 @@
 
 **A RAG (Retrieval-Augmented Generation) chatbot that answers questions about the 409-page Mercedes-Benz Group Annual Report 2025, cites the report pages behind every answer, and says "I don't know" when the report doesn't cover the question.**
 
-🔗 **Live demo:** _TODO: add Streamlit link_
+🔗 **Live demo:** https://mercedes-report-rag.streamlit.app/ 
 
 > ⚠️ Independent student project. Not affiliated with or endorsed by Mercedes-Benz Group AG.
 > Data source: the publicly available [Mercedes-Benz Group Annual Report 2025](https://group.mercedes-benz.com/investors/reports-news/annual-reports/2025/), which includes the CSRD Sustainability Statement.
