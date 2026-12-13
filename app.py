@@ -5,6 +5,7 @@ A - Augment:  put those chunks, with page numbers, into the prompt.
 G - Generate: Gemini writes an answer that uses only those chunks and cites pages.
 """
 import json
+import re
 
 import numpy as np
 import streamlit as st
@@ -70,11 +71,24 @@ def ask(question):
     return response.text, hits
 
 
+def cited_pages(answer, hits):
+    """Find the page numbers the answer cites, e.g. "(p. 48, p. 75)" or "(pp. 48, 49)".
+    Keep only pages that were really retrieved, so a made-up page number is never shown."""
+    retrieved = {h["page"] for h in hits}
+    cited = set()
+    for group in re.findall(r"\bpp?\.\s*([\d,\s–-]+)", answer):
+        cited.update(int(n) for n in re.findall(r"\d+", group))
+    return sorted(cited & retrieved)
+
+
 def show_sources(answer, hits):
     if IDK in answer:  # no sources for a refusal
         return
-    with st.expander("Sources from the report"):
-        for page in sorted({h["page"] for h in hits}):
+    pages = cited_pages(answer, hits)
+    if not pages:
+        return
+    with st.expander("Sources cited in this answer"):
+        for page in pages:
             snippet = next(h["text"] for h in hits if h["page"] == page)[:300]
             st.markdown(f"**[Page {page}]({REPORT_URL}#page={page})**: {snippet}...")
 
