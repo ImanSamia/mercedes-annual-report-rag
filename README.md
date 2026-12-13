@@ -36,8 +36,7 @@ I wanted hands-on experience building a complete RAG system on a large, real-wor
 ---
 
 ## Demo
-
-_TODO: add screenshot `docs/demo.png`_
+<img width="959" height="440" alt="image" src="https://github.com/user-attachments/assets/d9533e69-8409-45c6-a2c6-6f077499259d" />
 
 | Question | Answer (summarised) |
 |---|---|
