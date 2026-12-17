@@ -43,7 +43,8 @@ def retrieve(question, chunks, embeddings, model, k=TOP_K):
     q = model.encode([question], normalize_embeddings=True)[0]
     scores = embeddings @ q
     best = np.argsort(scores)[::-1][:k]
-    return [chunks[i] for i in best]
+    # keep the similarity score with each chunk so we can inspect retrieval quality
+    return [dict(chunks[i], score=float(scores[i])) for i in best]
 
 
 def build_prompt(question, hits):
@@ -81,6 +82,16 @@ def cited_pages(answer, hits):
     return sorted(cited & retrieved)
 
 
+def show_retrieved(hits):
+    """Debug view: every chunk that was sent to Gemini, in ranked order, with its score.
+    Lets us tell a RETRIEVAL problem (right page missing here) from a GENERATION problem
+    (right page is here but the answer still misses it)."""
+    with st.expander(f"🔍 Retrieved chunks (debug): top {len(hits)}"):
+        for rank, h in enumerate(hits, start=1):
+            st.markdown(f"**#{rank} · page {h['page']} · similarity {h.get('score', 0):.3f}**")
+            st.text(h["text"])
+
+
 def show_sources(answer, hits):
     if IDK in answer:  # no sources for a refusal
         return
@@ -110,6 +121,7 @@ with st.sidebar:
         "- What is the price of a C-Class? *(should say I don't know)*"
     )
     st.markdown(f"[Read the full report (PDF)]({REPORT_URL})")
+    debug = st.toggle("Show retrieved chunks (debug)")
     if st.button("Clear chat"):
         st.session_state.messages = []
 
@@ -121,6 +133,8 @@ for msg in st.session_state.messages:
         st.markdown(msg["content"])
         if msg.get("hits"):
             show_sources(msg["content"], msg["hits"])
+            if debug:
+                show_retrieved(msg["hits"])
 
 question = st.chat_input("Ask about the 2025 Annual Report...")
 if question:
@@ -136,4 +150,6 @@ if question:
         st.markdown(answer)
         if hits:
             show_sources(answer, hits)
+            if debug:
+                show_retrieved(hits)
     st.session_state.messages.append({"role": "assistant", "content": answer, "hits": hits})
