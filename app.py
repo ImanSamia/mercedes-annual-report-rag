@@ -61,15 +61,27 @@ Excerpts:
 Question: {question}"""
 
 
+FALLBACK_MODEL = "gemini-3.5-flash"
+
+
 def ask(question):
-    """Run the full RAG pipeline and return (answer, retrieved chunks)."""
+    """Run the full RAG pipeline and return (answer, retrieved chunks).
+    If Gemini is busy (e.g. 503 high demand), try a fallback model; the retrieved
+    chunks are always returned so the debug view still works."""
     chunks, embeddings, model = load_index()
     hits = retrieve(question, chunks, embeddings, model)
-    model_name = st.secrets.get("GEMINI_MODEL", DEFAULT_MODEL)
-    response = get_client().models.generate_content(  # G: generate
-        model=model_name, contents=build_prompt(question, hits)
-    )
-    return response.text, hits
+    prompt = build_prompt(question, hits)
+    primary = st.secrets.get("GEMINI_MODEL", DEFAULT_MODEL)
+    error = None
+    for model_name in dict.fromkeys([primary, FALLBACK_MODEL]):  # no duplicates
+        try:
+            response = get_client().models.generate_content(  # G: generate
+                model=model_name, contents=prompt
+            )
+            return response.text, hits
+        except Exception as e:  # busy, quota or other API error: try the next model
+            error = e
+    return f"Sorry, Gemini is unavailable right now, please try again in a minute. ({error})", hits
 
 
 def cited_pages(answer, hits):
@@ -153,3 +165,4 @@ if question:
             if debug:
                 show_retrieved(hits)
     st.session_state.messages.append({"role": "assistant", "content": answer, "hits": hits})
+
