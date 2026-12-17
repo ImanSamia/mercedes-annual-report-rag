@@ -4,7 +4,7 @@
 
 **Retrieval quality, measured on a 16-question test set: hit rate 81% → 94%, MRR 0.51 → 0.63** after adding hybrid search, chapter-aware chunks and a re-ranker ([details](#improving-retrieval-a-measured-experiment)).
 
-🔗 **Live demo:** https://cej4g4ame8zcpkfxfu3w6s.streamlit.app
+🔗 **Live demo:** [https://cej4g4ame8zcpkfxfu3w6s.streamlit.app](https://mercedes-report-rag.streamlit.app/)
 
 > ⚠️ Independent student project. Not affiliated with or endorsed by Mercedes-Benz Group AG.
 > Data source: the publicly available [Mercedes-Benz Group Annual Report 2025](https://group.mercedes-benz.com/investors/reports-news/annual-reports/2025/), which includes the CSRD Sustainability Statement.
