@@ -2,3 +2,4 @@ streamlit
 numpy
 sentence-transformers
 google-genai
+rank_bm25
